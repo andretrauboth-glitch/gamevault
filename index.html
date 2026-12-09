@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="GameVault">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="gamevault-icon-180.png">
-<title>GameVault 1.1</title>
+<title>GameVault 1.2</title>
 <style>
 :root{color-scheme:dark;--bg:#0c0d14;--panel:#191b29;--line:#303449;--muted:#a3a8bb;--purple:#a58aff;--cyan:#69d9e8}
 *{box-sizing:border-box}
@@ -68,7 +68,7 @@ button{cursor:pointer;border:0}
 <div class="muted" id="resultCount">0 Spiele</div><div class="game-list" id="gameList"></div>
 </section>
 <section class="page" id="page-favorites"><div class="eyebrow">DEINE AUSWAHL</div><h2>Favoriten</h2><div id="favoriteList" class="game-list"></div></section>
-<section class="page" id="page-settings"><div class="eyebrow">GAMEVAULT</div><h2>Einstellungen</h2><div class="panel"><p class="muted">Diese Testversion speichert deine Spiele lokal in diesem Browser.</p><button class="secondary" type="button" id="exportBtn">Bibliothek exportieren</button><p class="notice">Bitte regelmäßig exportieren. Diese Testversion ist noch nicht mit dem Steam Deck verbunden.</p></div></section>
+<section class="page" id="page-settings"><div class="eyebrow">GAMEVAULT</div><h2>Einstellungen</h2><div class="panel"><h3>Cover-Suche (RAWG)</h3><p class="muted">Mit einem eigenen RAWG-API-Schlüssel kannst du passende Cover suchen.</p><label class="label" for="rawgKey">RAWG-API-Schlüssel</label><input class="field" id="rawgKey" type="password" autocomplete="off" placeholder="API-Schlüssel hier eingeben"><div style="height:10px"></div><button class="secondary" type="button" id="saveRawgKey">Schlüssel lokal speichern</button><p class="notice">Der Schlüssel wird nur in diesem Browser gespeichert und für Suchanfragen an RAWG gesendet. Teile ihn nicht öffentlich. RAWG: rawg.io</p></div><div class="panel"><p class="muted">Diese Testversion speichert deine Spiele lokal in diesem Browser.</p><button class="secondary" type="button" id="exportBtn">Bibliothek exportieren</button><p class="notice">Bitte regelmäßig exportieren. Die Steam-Deck-Verbindung folgt später.</p></div></section>
 </main>
 <nav class="bottom" aria-label="Hauptnavigation">
 <button class="navbtn active" type="button" data-page="home"><span>⌂</span>Start</button>
@@ -83,7 +83,7 @@ button{cursor:pointer;border:0}
 <div class="formrow"><label class="label" for="gameName">Spielname</label><input class="field" id="gameName" name="gameName" required maxlength="80" placeholder="z. B. Mario Kart World"></div>
 <div class="formrow"><label class="label" for="gamePlatform">Plattform</label><select class="field" id="gamePlatform"><option>Switch 1</option><option>Switch 2</option><option>Andere</option></select></div>
 <div class="formrow"><label class="label" for="gameCollection">Sammlung (optional)</label><input class="field" id="gameCollection" maxlength="40" placeholder="z. B. Favoriten"></div>
-<div class="formrow"><label class="label" for="gameCover">Cover-Bild (optional)</label><input class="field" id="gameCover" type="url" placeholder="https://..."></div>
+<div class="formrow"><label class="label" for="gameCover">Cover-Bild (optional)</label><input class="field" id="gameCover" type="url" placeholder="Cover-URL oder RAWG-Suche verwenden"><button class="secondary" type="button" id="rawgSearch" style="margin-top:8px;width:100%">Cover bei RAWG suchen</button><div id="rawgResults" class="game-list"></div><p class="notice" id="rawgStatus">Cover-Vorschläge auswählen, um das Cover zu übernehmen.</p></div>
 <div class="actions"><button class="secondary" type="button" id="cancelAdd">Abbrechen</button><button class="primary" type="submit" id="saveGameButton">Spiel speichern</button></div>
 </form>
 </div></div>
@@ -130,6 +130,30 @@ function openEdit(id){
  window.setTimeout(function(){byId('gameName').focus();},100);
 }
 function closeAdd(){byId('addOverlay').classList.remove('open');byId('addOverlay').setAttribute('aria-hidden','true');}
+function rawgKey(){return localStorage.getItem('gamevault-rawg-key-v1')||'';}
+function searchRawg(){
+ var key=rawgKey(),query=byId('gameName').value.trim();
+ if(!key){byId('rawgStatus').textContent='Bitte zuerst in Einstellungen deinen RAWG-API-Schlüssel speichern.';return;}
+ if(!query){byId('rawgStatus').textContent='Bitte zuerst einen Spielnamen eingeben.';return;}
+ byId('rawgStatus').textContent='Suche läuft …';byId('rawgResults').replaceChildren();
+ fetch('https://api.rawg.io/api/games?key='+encodeURIComponent(key)+'&search='+encodeURIComponent(query)+'&page_size=6')
+ .then(function(r){if(!r.ok)throw new Error('RAWG antwortet mit HTTP '+r.status);return r.json();})
+ .then(function(data){
+  var results=(data.results||[]).filter(function(g){return g.background_image;});
+  if(!results.length){byId('rawgStatus').textContent='Keine Cover gefunden. Prüfe den Titel oder versuche es später erneut.';return;}
+  byId('rawgStatus').textContent='Wähle das passende Cover aus:';
+  results.forEach(function(g){
+   var b=document.createElement('button');b.type='button';b.className='game';b.style.width='100%';b.style.textAlign='left';
+   var img=document.createElement('img');img.src=g.background_image;img.alt='';img.style.width='54px';img.style.height='68px';img.style.objectFit='cover';img.style.borderRadius='8px';
+   var label=document.createElement('span');label.style.flex='1';label.textContent=g.name+(g.released?' · '+g.released.slice(0,4):'');
+   b.appendChild(img);b.appendChild(label);
+   b.addEventListener('click',function(){byId('gameCover').value=g.background_image;byId('rawgStatus').textContent='Cover ausgewählt: '+g.name;});
+   byId('rawgResults').appendChild(b);
+  });
+ })
+ .catch(function(e){byId('rawgStatus').textContent='Cover-Suche fehlgeschlagen: '+e.message;});
+}
+
 function makeCard(g){
  var card=document.createElement('article');card.className='game';
  var icon=document.createElement('div');icon.className='game-icon';
@@ -183,6 +207,9 @@ byId('gameForm').addEventListener('submit',function(event){
 byId('search').addEventListener('input',render);
 byId('sort').addEventListener('change',render);
 document.querySelectorAll('[data-filter]').forEach(function(button){button.addEventListener('click',function(){activeFilter=button.getAttribute('data-filter');document.querySelectorAll('[data-filter]').forEach(function(b){b.classList.toggle('active',b===button);});render();});});
+byId('rawgKey').value=rawgKey();
+byId('saveRawgKey').addEventListener('click',function(){var key=byId('rawgKey').value.trim();if(key)localStorage.setItem('gamevault-rawg-key-v1',key);else localStorage.removeItem('gamevault-rawg-key-v1');alert(key?'RAWG-Schlüssel wurde lokal gespeichert.':'RAWG-Schlüssel entfernt.');});
+byId('rawgSearch').addEventListener('click',searchRawg);
 byId('exportBtn').addEventListener('click',function(){
  var blob=new Blob([JSON.stringify(games,null,2)],{type:'application/json'});
  var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='gamevault-backup.json';a.click();URL.revokeObjectURL(url);
