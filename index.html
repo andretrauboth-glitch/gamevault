@@ -1,278 +1,161 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c0d12"><title>GameVault v1.0 Preview – Fix 5</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GameVault">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="gamevault-icon-180.png">
+<title>GameVault – Testversion</title>
 <style>
-:root{color-scheme:dark;--bg:#0c0d12;--panel:#171922;--panel2:#202330;--line:#2b3040;--muted:#9ba2b5;--text:#f6f7fb;--purple:#9d82ff;--cyan:#62dff0;--green:#73e0ad;--amber:#f5c46b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#302653 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
-button,input,select{font:inherit}button{cursor:pointer}header{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #ffffff12;position:sticky;top:0;z-index:5;background:#0c0d12ef;backdrop-filter:blur(16px)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:2px}.brandmark{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#a98aff,#5ddcf0);display:grid;place-items:center;color:#111;font-size:19px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.6px;font-weight:600}.status{font-size:10px;color:var(--green);letter-spacing:1px}
-main{max-width:760px;margin:auto;padding:20px 16px 30px}.view{display:none}.view.active{display:block}.eyebrow{font-size:10px;letter-spacing:1.8px;color:var(--cyan);font-weight:800;margin:0 0 7px}.hero{padding:10px 2px 18px}.hero h1{font-size:35px;line-height:1.03;letter-spacing:-1.4px;margin:0 0 8px}.hero h1 span{color:var(--purple)}.hero p:last-child{color:var(--muted);font-size:13px;margin:0}
-.feature{border:1px solid #51466f;border-radius:18px;padding:17px;background:linear-gradient(120deg,#292142,#171b2a 70%);margin:8px 0 21px;display:flex;justify-content:space-between;align-items:center;gap:12px}.feature h2{font-size:17px;margin:0 0 4px}.feature p{font-size:11px;color:#c2bfd2;margin:0}.feature-icon{font-size:34px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0 22px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px}.stat b{font-size:23px;display:block}.stat span{font-size:10px;color:var(--muted);letter-spacing:.5px}
-.section-title{display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px;gap:8px}.section-title h2{font-size:19px;margin:0}.subtle{font-size:11px;color:var(--muted)}
-.toolbar{display:flex;gap:8px;margin:12px 0}.field{width:100%;background:#151823;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);outline:none;min-width:0}.field:focus{border-color:var(--purple);box-shadow:0 0 0 2px #9d82ff22}
-.filters{display:flex;gap:7px;overflow:auto;padding:2px 0 10px;scrollbar-width:none}.chip{white-space:nowrap;border:1px solid var(--line);background:#151823;color:#c4c8d4;border-radius:99px;padding:8px 13px;font-size:11px}.chip.active{background:#342956;border-color:#8068d1;color:#fff}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.game{min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden}.art{height:auto;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;position:relative;overflow:hidden;background:linear-gradient(145deg,#443568,#182b3e);background-size:cover;background-position:center}.art:before{content:"";position:absolute;width:170px;height:170px;border-radius:50%;border:1px solid #ffffff22;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff05}.art.has-cover:before{display:none}.art .symbol{font-size:46px;z-index:1}.art .artname{position:absolute;bottom:13px;left:8px;right:8px;font-size:10px;font-weight:900;letter-spacing:1px;text-shadow:0 2px 8px #000}.game-info{padding:10px}.game-title{font-size:13px;font-weight:800;line-height:1.25;min-height:33px;overflow-wrap:anywhere}.game-meta{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:8px}.platform{font-size:9px;letter-spacing:.5px;padding:4px 6px;border-radius:5px;background:#30284a;color:#c7b5ff}.fav{border:0;background:transparent;color:#9298aa;font-size:18px;padding:0 3px}.fav.on{color:#ffcb6b}.cover-state{font-size:9px;color:var(--muted);margin-top:5px}
-.empty{border:1px dashed var(--line);border-radius:15px;text-align:center;padding:34px 18px;color:var(--muted);grid-column:1/-1}.empty strong{display:block;color:var(--text);margin:8px}
-.primary{border:0;border-radius:11px;background:linear-gradient(100deg,#a58aff,#76dced);color:#11121a;font-weight:900;padding:12px 16px}.secondary{border:1px solid var(--line);background:#202330;color:var(--text);border-radius:11px;padding:10px 13px}.full{width:100%}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:13px 0}.card h3{margin:0 0 5px;font-size:16px}.card p{margin:0;color:var(--muted);font-size:12px}.form-grid{display:grid;gap:11px}.label{font-size:11px;color:#c6cada;display:block;margin:0 0 6px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:8;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#11131cee;border-top:1px solid #ffffff15;backdrop-filter:blur(18px);display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.navbtn{border:0;background:transparent;color:#8990a4;padding:6px 2px;border-radius:10px;font-size:9px;display:grid;gap:3px;justify-items:center}.navbtn .ico{font-size:19px}.navbtn.active{color:#c7b7ff;background:#2b2441}
-.modal{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal.show{display:flex}.sheet{width:min(100%,560px);max-height:90dvh;overflow:auto;background:#181b27;border:1px solid var(--line);border-radius:20px;padding:19px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 20px 80px #000a}.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.sheet-head h2{margin:0;font-size:19px}.close{border:0;background:#2a2e3d;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px}.hint{font-size:11px;color:var(--muted);line-height:1.5}.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#282b3a;border:1px solid #4b5065;padding:10px 15px;border-radius:10px;font-size:12px;z-index:30;display:none;white-space:nowrap}.toast.show{display:block}
-.candidates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}.candidate{background:#222536;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-align:left;color:var(--text);padding:0}.candidate img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#34374a}.candidate span{display:block;font-size:10px;padding:7px;line-height:1.3}.candidate small{display:block;color:var(--muted);margin-top:3px}
-@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero h1{font-size:48px}}
-@media(max-width:360px){.candidates{grid-template-columns:repeat(2,minmax(0,1fr))}.section-title{align-items:flex-start;flex-wrap:wrap}}
-
-.detail-hero{display:grid;grid-template-columns: minmax(110px, .75fr) 1.25fr;gap:15px;align-items:start}
-.detail-cover{width:100%;aspect-ratio:3/4;border-radius:12px;background:linear-gradient(145deg,#443568,#182b3e);background-size:cover;background-position:center;display:grid;place-items:center;font-size:38px;overflow:hidden}
-.detail-title{font-size:20px;line-height:1.15;margin:0 0 8px;overflow-wrap:anywhere}
-.detail-facts{display:grid;gap:7px;margin-top:12px}
-.fact{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:7px 0;font-size:11px}
-.fact span:first-child{color:var(--muted)}
-.detail-actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}
-.duplicate-list{display:grid;gap:9px;margin-top:10px}
-.duplicate-row{border:1px solid var(--line);border-radius:11px;padding:11px;background:#1d2030}
-.duplicate-row b{font-size:12px}.duplicate-row p{margin:4px 0 0;color:var(--muted);font-size:10px;overflow-wrap:anywhere}
-
-
-.view-toggle{display:flex;gap:6px}.view-toggle button{padding:8px 10px;font-size:11px}
-.grid.list-mode{grid-template-columns:1fr}.grid.list-mode .game{display:grid;grid-template-columns:76px 1fr;align-items:center}.grid.list-mode .art{aspect-ratio:3/4;height:102px}.grid.list-mode .art:before{display:none}.grid.list-mode .art .symbol{font-size:26px}.grid.list-mode .art .artname{display:none}
-.platform.other{background:#263b3d;color:#9be7db}.detail-cover{cursor:zoom-in}
-.cover-zoom{position:fixed;inset:0;background:#05060bee;z-index:40;display:none;align-items:center;justify-content:center;padding:20px}.cover-zoom.show{display:flex}.cover-zoom img{max-width:min(90vw,440px);max-height:85dvh;object-fit:contain;border-radius:12px}
-
-</style></head>
+:root{color-scheme:dark;--bg:#0c0d14;--panel:#191b29;--line:#303449;--muted:#a3a8bb;--purple:#a58aff;--cyan:#69d9e8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f5f5fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:100px}
+header{padding:24px 20px 18px;border-bottom:1px solid #25283a;display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--purple),var(--cyan));display:grid;place-items:center;color:#111;font-size:25px;font-weight:900}
+.brand{font-weight:900;letter-spacing:3px;font-size:18px}.sub{color:var(--muted);font-size:11px;letter-spacing:2px;margin-top:3px}
+main{max-width:760px;margin:auto;padding:25px 18px}
+.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:3px;font-weight:800}
+h1{font-size:32px;margin:9px 0 8px}h2{font-size:24px;margin:8px 0 18px}
+.muted{color:var(--muted);line-height:1.5}
+.hero,.panel,.game{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:18px}
+.hero{background:linear-gradient(135deg,#24203d,#171e31);border-color:#55477b}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}.stat strong{display:block;font-size:25px}.stat span{font-size:11px;color:var(--muted)}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+.primary{width:100%;border-radius:14px;padding:16px 18px;background:linear-gradient(100deg,var(--purple),var(--cyan));color:#111525;font-weight:900;font-size:17px}
+.secondary{background:#242638;border:1px solid var(--line);color:#f5f5fb;border-radius:12px;padding:12px 15px}
+.page{display:none}.page.active{display:block}
+.toolbar{display:grid;grid-template-columns:1fr 130px;gap:9px;margin:15px 0}
+.field{width:100%;padding:14px;border:1px solid var(--line);background:#141622;color:#fff;border-radius:12px;min-width:0}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
+.chip{white-space:nowrap;border:1px solid var(--line);background:#171a27;color:#d9dbea;border-radius:30px;padding:10px 15px}
+.chip.active{background:#34294f;border-color:var(--purple)}
+.game-list{display:grid;gap:10px;margin-top:14px}
+.game{margin:0;display:flex;align-items:center;gap:12px;padding:13px}
+.game-icon{width:48px;height:60px;border-radius:9px;background:linear-gradient(145deg,#6755a1,#286b78);display:grid;place-items:center;font-size:24px;flex-shrink:0}
+.game-info{flex:1;min-width:0}.game-info strong{display:block;overflow-wrap:anywhere}.game-info small{color:var(--muted)}
+.empty{border:1px dashed #41465c;border-radius:16px;padding:24px;text-align:center;color:var(--muted);margin-top:16px}
+.bottom{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:9px max(10px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#11121c;border-top:1px solid #292c3c;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.navbtn{background:transparent;color:#9da3b8;border-radius:13px;padding:9px 3px;font-size:11px;min-height:58px}
+.navbtn span{display:block;font-size:21px;margin-bottom:3px}.navbtn.active{background:#2b2442;color:#c5b2ff}
+.overlay{position:fixed;z-index:20;inset:0;background:rgba(0,0,0,.78);display:none;align-items:flex-end;justify-content:center;padding:14px}
+.overlay.open{display:flex}
+.sheet{width:min(100%,560px);max-height:90vh;overflow:auto;background:#191b29;border:1px solid #454a63;border-radius:22px;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
+.sheet h2{margin-top:0}.formrow{margin:13px 0}.label{display:block;color:#c8cbe0;font-size:13px;margin-bottom:7px}.actions{display:flex;gap:10px;margin-top:18px}.actions button{flex:1}
+.notice{color:var(--muted);font-size:12px;margin-top:12px}
+@media(min-width:650px){.overlay{align-items:center}.sheet{border-radius:22px}.toolbar{grid-template-columns:1fr 180px}}
+</style>
+</head>
 <body>
-<header><div class="brand"><div class="brandmark">◆</div><div>GAMEVAULT<small>YOUR GAME COLLECTION</small></div></div><div class="status">● LOCAL LIBRARY</div></header>
+<header><div class="logo">◆</div><div><div class="brand">GAMEVAULT</div><div class="sub">YOUR GAME COLLECTION</div></div></header>
 <main>
-<section id="home" class="view active">
-<div class="hero"><p class="eyebrow">WELCOME BACK</p><h1>Deine Spiele.<br><span>Deine Sammlung.</span></h1><p>Eine Bibliothek für alles, was du spielst.</p></div>
-<div class="feature"><div><p class="eyebrow">GAMEVAULT COLLECTION</p><h2>Dein persönliches Spielearchiv</h2><p>Switch 1 · Switch 2 · eigene Sammlungen</p></div><div class="feature-icon">🎮</div></div>
-<div class="stats"><div class="stat"><b id="countAll">0</b><span>SPIELE GESAMT</span></div><div class="stat"><b id="countS1">0</b><span>SWITCH 1</span></div><div class="stat"><b id="countS2">0</b><span>SWITCH 2</span></div></div>
-<div class="section-title"><h2>Zuletzt hinzugefügt</h2><button class="secondary" onclick="navigate('library')">Alle ansehen</button></div><div id="recent" class="grid"></div>
-<div class="card"><h3>Deine Bibliothek aufbauen</h3><p>Suche passende Cover direkt beim Hinzufügen oder wähle selbst aus mehreren Treffern.</p><button id="homeAddButton" class="primary full" style="margin-top:13px" type="button" onclick="openAdd(); return false;">＋ Spiel hinzufügen</button></div>
+<section class="page active" id="page-home">
+<div class="eyebrow">WILLKOMMEN</div><h1>Deine Spiele.<br><span style="color:var(--purple)">Deine Sammlung.</span></h1>
+<p class="muted">Dein persönliches Spielearchiv.</p>
+<div class="hero"><div class="eyebrow">GAMEVAULT COLLECTION</div><h2>Dein persönliches Spielearchiv 🎮</h2><p class="muted">Eine einfache, lokale Bibliothek zum Sammeln deiner Spiele.</p></div>
+<div class="stats"><div class="stat"><strong id="homeCount">0</strong><span>SPIELE GESAMT</span></div><div class="stat"><strong id="homeSwitch1">0</strong><span>SWITCH 1</span></div><div class="stat"><strong id="homeSwitch2">0</strong><span>SWITCH 2</span></div></div>
+<div class="panel"><h2>Bibliothek aufbauen</h2><p class="muted">Füge dein erstes Spiel hinzu.</p><button class="primary" type="button" id="homeAdd">＋ Spiel hinzufügen</button></div>
 </section>
-<section id="library" class="view">
-<div class="section-title"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Spielebibliothek</h2></div><button id="libraryAddButton" class="primary" type="button" onclick="openAdd(); return false;">＋ Hinzufügen</button></div>
-<div class="toolbar"><input id="search" class="field" placeholder="⌕  Spiel suchen …"><select id="collectionFilter" class="field" style="max-width:145px"><option value="Alle">Alle Sammlungen</option></select><select id="sort" class="field" style="max-width:125px"><option value="az">A–Z</option><option value="new">Neueste</option></select></div>
-<div class="filters"><button class="chip active" data-filter="Alle">Alle</button><button class="chip" data-filter="Switch 1">Switch 1</button><button class="chip" data-filter="Switch 2">Switch 2</button><button class="chip" data-filter="Andere">Andere Systeme</button><button class="chip" data-filter="Favoriten">★ Favoriten</button></div><div class="section-title" style="margin-top:0"><span class="subtle" id="resultCount">0 Spiele</span><div class="view-toggle"><button class="secondary" id="gridMode" type="button">▦ Cover</button><button class="secondary" id="listMode" type="button">☷ Liste</button></div></div><div id="libraryGrid" class="grid"></div>
+<section class="page" id="page-library">
+<div class="eyebrow">DEINE SAMMLUNG</div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2>Spielebibliothek</h2><button class="secondary" type="button" id="libraryAdd">＋ Hinzufügen</button></div>
+<div class="toolbar"><input class="field" id="search" placeholder="Spiel suchen"><select class="field" id="sort"><option value="az">A–Z</option><option value="new">Neueste</option></select></div>
+<div class="filters"><button class="chip active" type="button" data-filter="Alle">Alle</button><button class="chip" type="button" data-filter="Switch 1">Switch 1</button><button class="chip" type="button" data-filter="Switch 2">Switch 2</button><button class="chip" type="button" data-filter="Andere">Andere</button></div>
+<div class="muted" id="resultCount">0 Spiele</div><div class="game-list" id="gameList"></div>
 </section>
-<section id="favorites" class="view"><div class="section-title"><div><p class="eyebrow">YOUR PICKS</p><h2>Favoriten</h2></div></div><div id="favoriteGrid" class="grid"></div></section>
-<section id="settings" class="view">
-<div class="hero"><p class="eyebrow">PREFERENCES</p><h1>GameVault<br><span>Einstellungen</span></h1><p>Verwalte deine Sammlung und richte die WLAN-Verbindung ein.</p></div>
-<div class="card"><h3>GameVault auf dem iPhone installieren</h3>
-<p>Öffne diese Seite in Safari und nutze „Teilen“ → „Zum Home-Bildschirm“. So kannst du GameVault über ein eigenes Symbol starten.</p>
-<p class="hint">Hinweis: Die Bibliothek wird aktuell lokal in Safari gespeichert. Lösche die Website-Daten nicht, solange du deine Sammlung nicht exportiert hast. Für den Steam-Deck-Zugriff müssen beide Geräte im selben WLAN sein.</p>
-</div>
-<div class="card"><h3>Steam Deck · WLAN-Verbindung</h3><p>Trage die lokale Adresse deines Steam Decks ein. Beide Geräte müssen im selben WLAN sein.</p>
-<div class="form-grid" style="margin-top:13px">
-<div><label class="label" for="deckAddress">Steam-Deck-Adresse</label><input id="deckAddress" class="field" placeholder="z. B. 192.168.1.42:8765" autocomplete="off"></div>
-<div><label class="label" for="deckPin">Verbindungs-PIN</label><input id="deckPin" class="field" placeholder="PIN vom Steam-Deck-Server" autocomplete="off"></div>
-<button class="primary full" type="button" id="saveDeck">Verbindung speichern</button>
-<button class="secondary full" type="button" id="testDeck">Verbindung testen</button>
-<button class="primary full" type="button" id="syncDeck">Spiele vom Steam Deck übernehmen</button>
-<div id="deckSyncStatus" class="hint" aria-live="polite"></div>
-<div id="deckStatus" class="hint" aria-live="polite">Noch kein Steam Deck eingerichtet.</div>
-</div></div>
-<div class="card"><h3>Cover-Assistent · ganze Bibliothek</h3>
-<p>Findet Spiele ohne Cover und zeigt dir passende RAWG-Treffer. Du bestätigst jedes Cover selbst – GameVault ordnet nichts ungeprüft zu.</p>
-<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px">
-<button class="primary" type="button" id="bulkStart">Cover für fehlende Spiele suchen</button>
-<button class="secondary" type="button" id="bulkSkip">Aktuelles Spiel überspringen</button>
-</div>
-<p class="hint" id="bulkStatus" aria-live="polite" style="margin-top:10px">Bereit. Benötigt deinen RAWG-API-Schlüssel.</p>
-<div id="bulkCandidates" class="candidates" style="margin-top:10px"></div>
-</div>
-<div class="card"><h3>Cover-Suche</h3><p>GameVault nutzt eine öffentliche Suchschnittstelle für Spieletitel und Cover. Die Treffer werden zur Auswahl angezeigt; automatische Zuordnung erfolgt nur bei einem sehr eindeutigen Treffer.</p><p style="margin-top:8px">Cover- und Spieldatenquelle: <a href="https://rawg.io" target="_blank" rel="noopener" style="color:#c7b5ff">RAWG</a>. RAWG verlangt bei kostenloser persönlicher Nutzung eine Quellenangabe mit aktivem Link auf jeder Seite, auf der RAWG-Daten oder -Bilder verwendet werden. Bitte prüfe vor Veröffentlichung die aktuellen Nutzungsbedingungen.</p><label class="label" style="margin-top:12px" for="apiKey">RAWG API-Schlüssel (optional)</label><input id="apiKey" class="field" type="password" placeholder="API-Schlüssel einfügen"><button class="secondary full" style="margin-top:10px" onclick="saveApiKey()">Schlüssel lokal speichern</button><p class="hint" style="margin-top:8px">Der Schlüssel bleibt in diesem Browser gespeichert. Nicht in öffentlichen Geräten verwenden.</p></div>
-<div class="card"><h3>Bibliothek</h3><p id="storageInfo">Lokale Speicherung im Browser.</p><button class="secondary full" style="margin-top:13px" onclick="exportData()">Sammlung exportieren (JSON)</button></div>
-<div class="card"><h3>Duplikat-Prüfung</h3><p>GameVault vergleicht normalisierte Spielnamen, Plattform und optional Editionsangaben. Gleichnamige Einträge können geprüft werden, bevor du sie zusammenführst.</p><button class="secondary full" style="margin-top:13px" onclick="openDuplicates()">Duplikate prüfen</button></div>
-<div class="card"><h3>Import</h3><p>Importiere eine zuvor exportierte GameVault-JSON-Datei.</p><input class="field" style="margin-top:12px" type="file" id="importFile" accept=".json,application/json"></div>
-<div class="card"><h3>Weitere Systeme</h3><p>Du kannst Spiele bereits manuell für Nintendo 3DS, Wii U, Wii, GameCube, GBA, Nintendo DS, PlayStation, PSP, Xbox und PC eintragen. Der automatische EmuDeck-Scan für diese Systeme folgt später.</p></div>
-<div class="card"><h3>Datenschutz</h3><p>Spiele und Cover werden lokal in diesem Browser gespeichert. Für eine Online-Coversuche wird der Suchbegriff an den Metadatenanbieter übermittelt.</p></div>
-<button class="secondary full" onclick="resetDemo()">Demo-Daten zurücksetzen</button>
-</section>
+<section class="page" id="page-favorites"><div class="eyebrow">DEINE AUSWAHL</div><h2>Favoriten</h2><div id="favoriteList" class="game-list"></div></section>
+<section class="page" id="page-settings"><div class="eyebrow">GAMEVAULT</div><h2>Einstellungen</h2><div class="panel"><p class="muted">Diese Testversion speichert deine Spiele lokal in diesem Browser.</p><button class="secondary" type="button" id="exportBtn">Bibliothek exportieren</button><p class="notice">Bitte regelmäßig exportieren. Diese Testversion ist noch nicht mit dem Steam Deck verbunden.</p></div></section>
 </main>
-<nav class="bottomnav"><button class="navbtn active" data-view="home"><span class="ico">⌂</span>Start</button><button class="navbtn" data-view="library"><span class="ico">▦</span>Bibliothek</button><button class="navbtn" data-view="favorites"><span class="ico">☆</span>Favoriten</button><button class="navbtn" data-view="settings"><span class="ico">⚙</span>Einstellungen</button></nav>
-<div class="modal" id="addModal"><div class="sheet"><div class="sheet-head"><h2>Spiel hinzufügen</h2><button class="close" onclick="closeAdd()">×</button></div>
-<form id="addForm" class="form-grid">
-<div><label class="label" for="gameName">Spielname *</label><input id="gameName" class="field" required maxlength="90" placeholder="z. B. Super Mario Odyssey"></div>
-<div class="row2"><div><label class="label" for="gamePlatform">Plattform</label><select id="gamePlatform" class="field"><option>Switch 1</option><option>Switch 2</option><option>Andere</option><option>Nintendo 3DS</option><option>Wii U</option><option>Wii</option><option>GameCube</option><option>GBA</option><option>Nintendo DS</option><option>PlayStation</option><option>PlayStation 2</option><option>PlayStation 3</option><option>PSP</option><option>PS Vita</option><option>Xbox</option><option>Xbox 360</option><option>PC</option></select></div><div><label class="label" for="gameGenre">Genre (optional)</label><input id="gameGenre" class="field" placeholder="Adventure"></div></div>
-<div><label class="label" for="gameCollection">Sammlung (optional)</label><input id="gameCollection" class="field" maxlength="40" placeholder="z. B. Durchspielen, Koop-Abend, Klassiker"><p class="hint">Eigene Sammlungen helfen dir, Spiele thematisch zu gruppieren.</p></div>
-<div><label class="label" for="gameEdition">Edition / Version (optional)</label><input id="gameEdition" class="field" maxlength="70" placeholder="z. B. Deluxe Edition"></div>
-<div class="row2"><div><label class="label" for="gameYear">Erscheinungsjahr</label><input id="gameYear" class="field" inputmode="numeric" maxlength="4" placeholder="2024"></div><div><label class="label" for="gamePublisher">Publisher (optional)</label><input id="gamePublisher" class="field" maxlength="60" placeholder="Nintendo"></div></div>
-<div><button class="secondary full" type="button" id="searchCoverBtn">⌕ Cover suchen</button><p class="hint">Bei mehreren Treffern kannst du das richtige Cover auswählen. Bei eindeutigen Treffern wird es vorgeschlagen.</p><div id="coverResults"></div></div>
-<div><label class="label" for="gameCover">Oder eigenes Coverbild auswählen</label><input id="gameCover" class="field" type="file" accept="image/*"><p class="hint">Bild aus deinen Fotos, bis 2 MB.</p></div>
-<button class="primary full" type="submit">Zur Bibliothek hinzufügen</button>
-</form></div></div>
-<div class="modal" id="detailModal"><div class="sheet">
-<div class="sheet-head"><h2>Spieldetails</h2><button class="close" onclick="closeDetail()">×</button></div>
-<div id="detailContent"></div>
+<nav class="bottom" aria-label="Hauptnavigation">
+<button class="navbtn active" type="button" data-page="home"><span>⌂</span>Start</button>
+<button class="navbtn" type="button" data-page="library"><span>▦</span>Bibliothek</button>
+<button class="navbtn" type="button" data-page="favorites"><span>☆</span>Favoriten</button>
+<button class="navbtn" type="button" data-page="settings"><span>⚙</span>Einstellungen</button>
+</nav>
+<div class="overlay" id="addOverlay" aria-hidden="true">
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+<h2 id="formTitle">Spiel hinzufügen</h2>
+<form id="gameForm">
+<div class="formrow"><label class="label" for="gameName">Spielname</label><input class="field" id="gameName" name="gameName" required maxlength="80" placeholder="z. B. Mario Kart World"></div>
+<div class="formrow"><label class="label" for="gamePlatform">Plattform</label><select class="field" id="gamePlatform"><option>Switch 1</option><option>Switch 2</option><option>Andere</option></select></div>
+<div class="formrow"><label class="label" for="gameCollection">Sammlung (optional)</label><input class="field" id="gameCollection" maxlength="40" placeholder="z. B. Favoriten"></div>
+<div class="actions"><button class="secondary" type="button" id="cancelAdd">Abbrechen</button><button class="primary" type="submit">Spiel speichern</button></div>
+</form>
 </div></div>
-<div id="coverZoom" class="cover-zoom" onclick="closeCoverZoom()"><img id="zoomImage" alt="Cover in Großansicht"></div><div id="toast" class="toast"></div>
 <script>
-const KEY='gamevault-library-v2',APIKEY='gamevault-rawg-key';let games=load(),activeFilter='Alle',selectedCover=null,selectedMeta=null;
-const demo=[
-{id:'demo-1',name:'The Legend of Zelda: Tears of the Kingdom',platform:'Switch 1',genre:'Adventure',symbol:'🗡️',tone:'linear-gradient(145deg,#786b39,#253c42)',favorite:true,created:4,coverQuery:'',coverStatus:'Demo cover'},
-{id:'demo-2',name:'Super Mario Odyssey',platform:'Switch 1',genre:'Platformer',symbol:'🍄',tone:'linear-gradient(145deg,#a7443e,#49243e)',favorite:false,created:3,coverStatus:'Demo cover'},
-{id:'demo-3',name:'Mario Kart World',platform:'Switch 2',genre:'Racing',symbol:'🏎️',tone:'linear-gradient(145deg,#286d9b,#3e285e)',favorite:true,created:2,coverStatus:'Demo cover'},
-{id:'demo-4',name:'Donkey Kong Bananza',platform:'Switch 2',genre:'Adventure',symbol:'🍌',tone:'linear-gradient(145deg,#a66c28,#4b3427)',favorite:false,created:1,coverStatus:'Demo cover'}
-];
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||demo.slice()}catch(e){return demo.slice()}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(games));update()}catch(e){toast('Speicher voll. Entferne ein großes Cover oder exportiere deine Sammlung.')}}function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function card(g){const cover=g.cover?`background-image:url('${g.cover.replace(/'/g,'%27')}')`:'';return `<article class="game" role="button" tabindex="0" onclick="openDetail('${g.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${g.id}')}"><div class="art ${g.cover?'has-cover':''}" style="${cover};${g.tone?'background-color:#24243a':''}">${g.cover?'':`<span class="symbol">${g.symbol||'🎮'}</span><span class="artname">${esc(g.name)}</span>`}</div><div class="game-info"><div class="game-title">${esc(g.name)}</div><div class="game-meta"><span class="platform ${!["Switch 1","Switch 2"].includes(g.platform)?"other":""}">${esc(g.platform)}</span><button class="fav ${g.favorite?'on':''}" aria-label="Favorit" onclick="event.stopPropagation();toggleFav('${g.id}')">${g.favorite?'★':'☆'}</button></div><div class="cover-state">${esc(g.coverStatus||'Kein Cover')} · Details ansehen</div></div></article>`}
-function empty(msg){return `<div class="empty"><div style="font-size:30px">🎮</div><strong>${msg}</strong><span>Füge ein Spiel hinzu, um deine Sammlung zu füllen.</span></div>`}
-function update(){document.getElementById('countAll').textContent=games.length;document.getElementById('countS1').textContent=games.filter(g=>g.platform==='Switch 1').length;document.getElementById('countS2').textContent=games.filter(g=>g.platform==='Switch 2').length;const recent=[...games].sort((a,b)=>b.created-a.created).slice(0,2);document.getElementById('recent').innerHTML=recent.length?recent.map(card).join(''):empty('Noch keine Spiele');const q=(document.getElementById('search')?.value||'').toLocaleLowerCase('de');const collections=[...new Set(games.map(g=>(g.collection||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));const cf=document.getElementById('collectionFilter');if(cf){const old=cf.value;cf.innerHTML='<option value="Alle">Alle Sammlungen</option>'+collections.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');cf.value=collections.includes(old)?old:'Alle'}const chosen=cf?.value||'Alle';let list=[...games].filter(g=>(activeFilter==='Alle'||(activeFilter==='Favoriten'?g.favorite:(activeFilter==='Andere'?(!['Switch 1','Switch 2'].includes(g.platform)):g.platform===activeFilter)))&&(chosen==='Alle'||(g.collection||'')===chosen)&&g.name.toLocaleLowerCase('de').includes(q));list.sort((a,b)=>document.getElementById('sort')?.value==='new'?b.created-a.created:a.name.localeCompare(b.name,'de'));document.getElementById('libraryGrid').innerHTML=list.length?list.map(card).join(''):empty('Keine passenden Spiele');
-document.getElementById('resultCount').textContent=list.length+' Spiele';document.getElementById('libraryGrid').classList.toggle('list-mode',localStorage.getItem('gamevault-view')==='list');const favs=games.filter(g=>g.favorite);document.getElementById('favoriteGrid').innerHTML=favs.length?favs.map(card).join(''):empty('Noch keine Favoriten');document.getElementById('storageInfo').textContent=`${games.length} Spiele lokal gespeichert.`}
-function navigate(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));update();window.scrollTo(0,0)}document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{activeFilter=b.dataset.filter;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));update()}));document.getElementById('search').addEventListener('input',update);document.getElementById('collectionFilter').addEventListener('change',update);
-document.getElementById('gridMode').addEventListener('click',()=>{localStorage.setItem('gamevault-view','grid');update()});
-document.getElementById('listMode').addEventListener('click',()=>{localStorage.setItem('gamevault-view','list');update()});
-document.getElementById('sort').addEventListener('change',update);
-function openAdd(){selectedCover=null;selectedMeta=null;const results=document.getElementById('coverResults');if(results)results.innerHTML='';const modal=document.getElementById('addModal');if(!modal){alert('GameVault: Eingabefenster nicht gefunden.');return}modal.classList.add('show');modal.style.setProperty('display','flex','important');modal.style.setProperty('visibility','visible','important');modal.style.setProperty('opacity','1','important');modal.style.setProperty('z-index','99999','important');document.body.style.overflow='hidden'}function closeAdd(){const modal=document.getElementById('addModal');modal.classList.remove('show');modal.style.removeProperty('display');modal.style.removeProperty('visibility');modal.style.removeProperty('opacity');modal.style.removeProperty('z-index');document.body.style.overflow='';const f=document.getElementById('addForm');f.reset();delete f.dataset.editId;f.querySelector('button[type=submit]').textContent='Zur Bibliothek hinzufügen';selectedCover=null;selectedMeta=null}
-function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2400)}function toggleFav(id){const g=games.find(x=>x.id===id);if(g){g.favorite=!g.favorite;save()}}
-function saveApiKey(){const k=document.getElementById('apiKey').value.trim();if(k)localStorage.setItem(APIKEY,k);else localStorage.removeItem(APIKEY);toast(k?'API-Schlüssel lokal gespeichert.':'API-Schlüssel entfernt.')}
-document.getElementById('apiKey').value=localStorage.getItem(APIKEY)||'';
-function scoreMatch(q,title){const norm=s=>s.toLowerCase().replace(/[^a-z0-9äöüß ]/g,' ').replace(/\s+/g,' ').trim();const a=norm(q),b=norm(title);if(a===b)return 1;if(b.startsWith(a)||a.startsWith(b))return .9;const aw=new Set(a.split(' ')),bw=new Set(b.split(' '));const overlap=[...aw].filter(x=>bw.has(x)).length;return overlap/Math.max(aw.size,bw.size)}
-async function searchCovers(){const q=document.getElementById('gameName').value.trim();if(!q){toast('Bitte zuerst einen Spielnamen eingeben.');return}const out=document.getElementById('coverResults');out.innerHTML='<p class="hint">Suche nach passenden Spielen …</p>';selectedCover=null;selectedMeta=null;try{const key=localStorage.getItem(APIKEY);if(!key){out.innerHTML='<p class="hint">Für die echte RAWG-Cover-Suche bitte in Einstellungen einen RAWG-API-Schlüssel hinterlegen. Bis dahin kannst du ein eigenes Bild auswählen. Nach dem Eintragen hier erneut suchen.</p>';return}const url='https://api.rawg.io/api/games?key='+encodeURIComponent(key)+'&search='+encodeURIComponent(q)+'&page_size=8';const res=await fetch(url);if(!res.ok)throw new Error('Cover-Dienst antwortet nicht ('+res.status+').');const data=await res.json();const results=(data.results||[]).filter(x=>x.background_image).map(x=>({...x,match:scoreMatch(q,x.name)})).sort((a,b)=>b.match-a.match);if(!results.length){out.innerHTML='<p class="hint">Keine Cover-Treffer. Versuche einen kürzeren oder genaueren Namen.</p>';return}const best=results[0];if(best.match>=.92){selectedCover=best.background_image;selectedMeta=best;out.innerHTML=`<p class="hint">Sehr wahrscheinlicher Treffer: <b>${esc(best.name)}</b> · ${Math.round(best.match*100)}% Namensähnlichkeit. Du kannst ihn übernehmen oder einen anderen Treffer auswählen.</p>`}else{out.innerHTML='<p class="hint">Mehrere mögliche Treffer – bitte das richtige Spiel auswählen.</p>'}out.innerHTML+='<div class="candidates">'+results.map((g,i)=>`<button class="candidate" type="button" data-index="${i}"><img src="${esc(g.background_image)}" alt=""><span>${esc(g.name)}<small>${g.released||'Jahr unbekannt'} · ${g.genres?.[0]?.name||'Genre offen'} · ${Math.round(g.match*100)}%</small></span></button>`).join('')+'</div>';out.querySelectorAll('.candidate').forEach((b,i)=>b.addEventListener('click',()=>{const g=results[i];selectedCover=g.background_image;selectedMeta=g;out.querySelectorAll('.candidate').forEach(x=>x.style.outline='none');b.style.outline='2px solid #a58aff';toast('Cover ausgewählt: '+g.name)}));}catch(e){out.innerHTML='<p class="hint">Cover-Suche fehlgeschlagen: '+esc(e.message)+'. Prüfe deinen API-Schlüssel und die Internetverbindung.</p>'}}
-document.getElementById('searchCoverBtn').addEventListener('click',searchCovers);
-document.getElementById('addForm').addEventListener('submit',async e=>{e.preventDefault();const editId=e.currentTarget.dataset.editId||'';const name=document.getElementById('gameName').value.trim(),platform=document.getElementById('gamePlatform').value;const duplicate=games.find(g=>g.id!==editId&&g.name.trim().toLocaleLowerCase('de')===name.toLocaleLowerCase('de')&&g.platform===platform);if(duplicate){toast('Dieses Spiel ist bereits in deiner Bibliothek.');return}let cover=selectedCover||'';const file=document.getElementById('gameCover').files[0];if(file){if(file.size>2*1024*1024){toast('Cover bitte kleiner als 2 MB auswählen.');return}cover=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}const tones=['linear-gradient(145deg,#6d3e72,#21334b)','linear-gradient(145deg,#8b5832,#34294b)','linear-gradient(145deg,#276c76,#312b5b)','linear-gradient(145deg,#8a3d54,#292e51)'];const genre=document.getElementById('gameGenre').value.trim()||(selectedMeta?.genres?.[0]?.name||'');const edition=document.getElementById('gameEdition').value.trim();const collection=document.getElementById('gameCollection').value.trim();const year=document.getElementById('gameYear').value.trim()||(selectedMeta?.released?selectedMeta.released.slice(0,4):'');const publisher=document.getElementById('gamePublisher').value.trim();if(editId){const target=games.find(g=>g.id===editId);if(target){target.name=name;target.platform=platform;target.genre=genre;target.edition=edition;target.collection=collection;target.year=year;target.publisher=publisher;if(cover){target.cover=cover;target.coverStatus=selectedCover?'RAWG Cover':'Eigenes Cover'}}delete e.currentTarget.dataset.editId;}else{games.push({id:'g-'+Date.now(),name,platform,genre,edition,collection,year,publisher,symbol:'🎮',tone:tones[games.length%tones.length],cover,favorite:false,created:Date.now(),coverStatus:cover?(selectedCover?'RAWG Cover':'Eigenes Cover'):'Cover fehlt',rawgId:selectedMeta?.id||null});}save();closeAdd();navigate('library');toast(editId?'Änderungen gespeichert.':'Spiel wurde hinzugefügt.')});
-
-function openDetail(id){
- const g=games.find(x=>x.id===id);if(!g)return;
- const cover=g.cover?`background-image:url('${g.cover.replace(/'/g,'%27')}')`:`background:${g.tone||'linear-gradient(145deg,#443568,#182b3e)'}`;
- document.getElementById('detailContent').innerHTML=`
- <div class="detail-hero"><div class="detail-cover" style="${cover}" onclick="zoomCover('${g.id}')">${g.cover?'':(g.symbol||'🎮')}</div>
- <div><p class="eyebrow">${esc(g.platform)}</p><h3 class="detail-title">${esc(g.name)}</h3><p class="hint">${esc(g.genre||'Genre nicht hinterlegt')}</p>
- <div class="detail-facts"><div class="fact"><span>Sammlung</span><b>${esc(g.collection||'Ohne Sammlung')}</b></div><div class="fact"><span>Edition</span><b>${esc(g.edition||'Standard')}</b></div><div class="fact"><span>Erscheinungsjahr</span><b>${esc(g.year||'Unbekannt')}</b></div><div class="fact"><span>Publisher</span><b>${esc(g.publisher||'Unbekannt')}</b></div><div class="fact"><span>Cover</span><b>${esc(g.coverStatus||'Kein Cover')}</b></div><div class="fact"><span>Hinzugefügt</span><b>${g.created?new Date(g.created).toLocaleDateString('de-DE'):'Demo'}</b></div></div></div></div>
- <div class="detail-actions"><button class="primary" onclick="toggleFav('${g.id}');openDetail('${g.id}')">${g.favorite?'★ Favorit entfernen':'☆ Als Favorit'}</button><button class="secondary" onclick="editGame('${g.id}')">Bearbeiten</button><button class="secondary" onclick="changeCover('${g.id}')">Cover ändern</button><button class="secondary" onclick="removeGame('${g.id}')">Entfernen</button></div>`;
- document.getElementById('detailModal').classList.add('show');
+(function(){
+'use strict';
+var STORAGE_KEY='gamevault-simple-v1';
+var games=[];
+var activeFilter='Alle';
+var pages=['home','library','favorites','settings'];
+function byId(id){return document.getElementById(id);}
+function loadGames(){try{var raw=localStorage.getItem(STORAGE_KEY);games=raw?JSON.parse(raw):[];if(!Array.isArray(games))games=[];}catch(e){games=[];}}
+function saveGames(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(games));}catch(e){alert('Speichern im Browser ist gerade nicht möglich.');}}
+function showPage(name){
+ pages.forEach(function(p){byId('page-'+p).classList.toggle('active',p===name);});
+ document.querySelectorAll('.navbtn').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-page')===name);});
+ render();
 }
-function closeDetail(){document.getElementById('detailModal').classList.remove('show')}
-
-function zoomCover(id){const g=games.find(x=>x.id===id);if(!g?.cover)return;document.getElementById('zoomImage').src=g.cover;document.getElementById('coverZoom').classList.add('show')}
-function closeCoverZoom(){document.getElementById('coverZoom').classList.remove('show');document.getElementById('zoomImage').src=''}
-function changeCover(id){const g=games.find(x=>x.id===id);if(!g)return;closeDetail();editGame(id);toast('Suche ein neues Cover oder wähle ein eigenes Bild.')}
-
-function editGame(id){
- const g=games.find(x=>x.id===id);if(!g)return;closeDetail();openAdd();
- document.getElementById('gameName').value=g.name;document.getElementById('gamePlatform').value=g.platform;
- document.getElementById('gameGenre').value=g.genre||'';document.getElementById('gameCollection').value=g.collection||'';document.getElementById('gameEdition').value=g.edition||'';document.getElementById('gameYear').value=g.year||'';document.getElementById('gamePublisher').value=g.publisher||'';
- document.getElementById('addForm').dataset.editId=id;
- document.querySelector('#addForm button[type="submit"]').textContent='Änderungen speichern';
- if(g.cover){selectedCover=g.cover;}
+function openAdd(){
+ var overlay=byId('addOverlay');
+ overlay.classList.add('open');
+ overlay.setAttribute('aria-hidden','false');
+ byId('gameName').value='';
+ byId('gameCollection').value='';
+ byId('gamePlatform').value='Switch 1';
+ window.setTimeout(function(){byId('gameName').focus();},100);
 }
-function removeGame(id){if(!confirm('Dieses Spiel aus deiner GameVault-Bibliothek entfernen?'))return;games=games.filter(g=>g.id!==id);save();closeDetail();toast('Spiel entfernt.')}
-function normalizeTitle(s){
- return String(s||'').toLocaleLowerCase('de').normalize('NFD')
- .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ')
- .trim().replace(/\s+/g,' ');
+function closeAdd(){byId('addOverlay').classList.remove('open');byId('addOverlay').setAttribute('aria-hidden','true');}
+function makeCard(g){
+ var card=document.createElement('article');card.className='game';
+ var icon=document.createElement('div');icon.className='game-icon';icon.textContent='🎮';
+ var info=document.createElement('div');info.className='game-info';
+ var name=document.createElement('strong');name.textContent=g.name;
+ var meta=document.createElement('small');meta.textContent=g.platform+(g.collection?' · '+g.collection:'');
+ info.appendChild(name);info.appendChild(meta);
+ var fav=document.createElement('button');fav.className='secondary';fav.type='button';fav.textContent=g.favorite?'★':'☆';fav.setAttribute('aria-label','Favorit umschalten');
+ fav.addEventListener('click',function(){g.favorite=!g.favorite;saveGames();render();});
+ card.appendChild(icon);card.appendChild(info);card.appendChild(fav);return card;
 }
-function baseTitle(s){
- return normalizeTitle(s).replace(/\b(the|edition|version|deluxe|standard|complete|ultimate|goty|collector|collectors|remaster|remastered)\b/g,' ').replace(/\s+/g,' ').trim();
+function render(){
+ byId('homeCount').textContent=games.length;
+ byId('homeSwitch1').textContent=games.filter(function(g){return g.platform==='Switch 1';}).length;
+ byId('homeSwitch2').textContent=games.filter(function(g){return g.platform==='Switch 2';}).length;
+ var q=byId('search').value.toLocaleLowerCase('de');
+ var list=games.filter(function(g){return (activeFilter==='Alle'||g.platform===activeFilter||(activeFilter==='Andere'&&g.platform==='Andere'))&&g.name.toLocaleLowerCase('de').includes(q);});
+ if(byId('sort').value==='new')list.reverse();else list.sort(function(a,b){return a.name.localeCompare(b.name,'de');});
+ byId('resultCount').textContent=list.length+' Spiele';
+ byId('gameList').replaceChildren();list.forEach(function(g){byId('gameList').appendChild(makeCard(g));});
+ byId('favoriteList').replaceChildren();games.filter(function(g){return g.favorite;}).forEach(function(g){byId('favoriteList').appendChild(makeCard(g));});
+ if(!list.length){var empty=document.createElement('div');empty.className='empty';empty.textContent='Noch keine Spiele. Tippe auf „Hinzufügen“, um zu starten.';byId('gameList').appendChild(empty);}
 }
-function duplicateGroups(){
- const groups=new Map();
- games.forEach(g=>{const key=(g.platform||'')+'|'+baseTitle(g.name);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(g)});
- return [...groups.values()].filter(a=>a.length>1);
-}
-function editionKey(g){return normalizeTitle((g.edition||'Standard')+' '+g.name)}
-function openDuplicates(){
- const groups=duplicateGroups();
- const body=groups.length?groups.map((group,i)=>{
-   const distinctEditions=new Set(group.map(editionKey));
-   const editionConflict=distinctEditions.size>1;
-   const safeToMerge=!editionConflict && group.every(g=>normalizeTitle(g.name)===normalizeTitle(group[0].name));
-   return `<div class="duplicate-row"><b>${editionConflict?'Mögliches gleiches Spiel – Editionen prüfen':'Doppelter Eintrag möglich'}</b>${group.map(g=>`<p>${esc(g.name)} · ${esc(g.platform)} · ${esc(g.edition||'Standard')}</p>`).join('')}<p>${editionConflict?'Unterschiedliche Editionsangaben erkannt. Nicht automatisch zusammenführen.':'Titel und Plattform stimmen überein.'}</p>${safeToMerge?`<button class="secondary" style="margin-top:9px" onclick="mergeGroup(${JSON.stringify(group.map(g=>g.id))})">Einträge zusammenführen</button>`:'<span class="hint">Bitte Details manuell vergleichen.</span>'}</div>`;
- }).join(''):'<p class="hint">Keine möglichen Duplikate anhand von Titel und Plattform gefunden.</p>';
- document.getElementById('detailContent').innerHTML=`<p class="hint">GameVault vergleicht normalisierte Titel und Plattformen. Deluxe-, Remaster- und andere Editionen werden als mögliche Varianten markiert, aber nicht automatisch zusammengeführt. Diese Prüfung ersetzt noch keinen Dateihash-Vergleich.</p><div class="duplicate-list">${body}</div>`;
- document.getElementById('detailModal').classList.add('show');
-}
-function mergeGroup(ids){
- const group=games.filter(g=>ids.includes(g.id));if(group.length<2)return;
- const sameTitle=group.every(g=>normalizeTitle(g.name)===normalizeTitle(group[0].name));
- const samePlatform=group.every(g=>g.platform===group[0].platform);
- const sameEdition=group.every(g=>normalizeTitle(g.edition||'Standard')===normalizeTitle(group[0].edition||'Standard'));
- if(!sameTitle||!samePlatform||!sameEdition){toast('Diese Einträge sind nicht eindeutig identisch und werden nicht zusammengeführt.');return}
- const keep=group[0],preferred=group.find(g=>g.cover)||keep;
- keep.cover=preferred.cover||'';keep.coverStatus=preferred.coverStatus||keep.coverStatus;
- keep.favorite=group.some(g=>g.favorite);keep.genre=keep.genre||group.find(g=>g.genre)?.genre||'';
- keep.year=keep.year||group.find(g=>g.year)?.year||'';keep.publisher=keep.publisher||group.find(g=>g.publisher)?.publisher||'';
- games=games.filter(g=>!ids.includes(g.id)||g.id===keep.id);save();closeDetail();toast('Identische Einträge zusammengeführt.');
-}
-function exportData(){const blob=new Blob([JSON.stringify(games,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='gamevault-library.json';a.click();URL.revokeObjectURL(url)}
-document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data))throw Error();const seen=new Set(games.map(g=>g.name.toLowerCase()+'|'+g.platform));let n=0;data.forEach(g=>{const k=String(g.name||'').toLowerCase()+'|'+g.platform;if(g.name&&!seen.has(k)){games.push({...g,id:'i-'+Date.now()+'-'+n++});seen.add(k)}});save();toast(n+' Spiele importiert.')}catch(err){toast('Datei konnte nicht importiert werden.')}e.target.value=''});
-function resetDemo(){if(confirm('Demo-Daten wiederherstellen? Deine aktuelle Liste wird ersetzt.')){games=demo.slice();save();toast('Demo-Daten wiederhergestellt.')}}
-update();
-
-const DECK='gamevault-deck-connection';
-function deckConfig(){try{return JSON.parse(localStorage.getItem(DECK)||'{}')}catch{return {}}}
-function saveDeck(){const address=document.getElementById('deckAddress').value.trim().replace(/^https?:\/\//,'').replace(/\/+$/,'');const pin=document.getElementById('deckPin').value.trim();if(!address){toast('Bitte die Steam-Deck-Adresse eintragen.');return}localStorage.setItem(DECK,JSON.stringify({address,pin}));document.getElementById('deckStatus').textContent='Verbindung gespeichert: '+address;toast('Steam-Deck-Verbindung gespeichert.')}
-async function testDeck(){const cfg=deckConfig();const status=document.getElementById('deckStatus');if(!cfg.address){status.textContent='Bitte zuerst Adresse speichern.';return}status.textContent='Verbinde mit dem Steam Deck …';try{const url='http://'+cfg.address+'/api/status';const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),6000);const res=await fetch(url,{headers:{'X-GameVault-PIN':cfg.pin||''},signal:controller.signal,mode:'cors'});clearTimeout(timeout);if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json();if(data.app!=='GameVault Deck Server')throw new Error('Antwort erkannt, aber kein GameVault-Server.');status.textContent='Verbunden ✓ · Server '+(data.version||'unbekannte Version')+' · ROM-Ordner: '+(data.rom_root||'nicht angegeben');toast('Steam Deck erreichbar!')}catch(e){status.textContent='Verbindung noch nicht möglich: '+(e.name==='AbortError'?'Zeitüberschreitung':e.message)+'. Prüfe WLAN, Adresse, PIN und ob der GameVault-Server läuft.'}}
-const deckSaved=deckConfig();document.getElementById('deckAddress').value=deckSaved.address||'';document.getElementById('deckPin').value=deckSaved.pin||'';if(deckSaved.address)document.getElementById('deckStatus').textContent='Gespeichert: '+deckSaved.address+' · Noch nicht getestet.';document.getElementById('saveDeck').addEventListener('click',saveDeck);document.getElementById('testDeck').addEventListener('click',testDeck);
-
-async function syncDeckGames(){
- const cfg=deckConfig(), status=document.getElementById('deckSyncStatus');
- if(!cfg.address){status.textContent='Bitte zuerst die Steam-Deck-Adresse speichern.';return}
- status.textContent='Lese Spieleliste vom Steam Deck …';
- try{
-  const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),20000);
-  const res=await fetch('http://'+cfg.address+'/api/games',{headers:{'X-GameVault-PIN':cfg.pin||''},signal:controller.signal,mode:'cors'});
-  clearTimeout(timeout);
-  if(!res.ok)throw new Error(res.status===401?'PIN stimmt nicht.':'Server antwortet mit HTTP '+res.status);
-  const data=await res.json(); if(!Array.isArray(data.games))throw new Error('Ungültige Antwort vom Deck-Server.');
-  const knownHashes=new Set(games.map(g=>g.romHash).filter(Boolean));
-  const knownNames=new Set(games.map(g=>String(g.name||'').trim().toLocaleLowerCase('de')+'|'+g.platform));
-  let added=0, skipped=0, duplicateFiles=0;
-  for(const item of data.games){
-   if(item.duplicate_count>1)duplicateFiles++;
-   const platform=item.platform==='Switch 2'?'Switch 2':item.platform==='Switch 1'?'Switch 1':'Andere';
-   const hash=String(item.sha256||'');
-   const key=String(item.name||'').trim().toLocaleLowerCase('de')+'|'+platform;
-   if((hash&&knownHashes.has(hash))||knownNames.has(key)){skipped++;continue}
-   games.push({id:'deck-'+Date.now()+'-'+added,name:item.name||item.file||'Unbenanntes Spiel',platform,genre:'',edition:'',collection:'Steam Deck',year:'',publisher:'',symbol:'🎮',tone:'linear-gradient(145deg,#276c76,#312b5b)',cover:'',favorite:false,created:Date.now()+added,coverStatus:'Cover fehlt',romHash:hash,romFile:item.file||'',romPath:item.relative_path||'',romSize:item.size||0,duplicateCount:item.duplicate_count||1,source:'Steam Deck'});
-   if(hash)knownHashes.add(hash);knownNames.add(key);added++;
-  }
-  save(); status.textContent=added+' Spiele übernommen · '+skipped+' bereits vorhanden übersprungen · '+duplicateFiles+' Dateien gehören zu Hash-Duplikatgruppen. ROM-Dateien wurden nicht kopiert oder verändert.';
-  toast(added+' Spiele vom Steam Deck übernommen.');navigate('library');
- }catch(e){status.textContent='Import nicht möglich: '+(e.name==='AbortError'?'Zeitüberschreitung':e.message)+'. Prüfe, ob beide Geräte im selben WLAN sind und der Deck-Server läuft.'}
-}
-document.getElementById('syncDeck').addEventListener('click',syncDeckGames);
-
-let bulkQueue=[],bulkCurrent=null,bulkResults=[];
-function bulkStatus(t){document.getElementById('bulkStatus').textContent=t}
-function bulkNext(){
- const key=localStorage.getItem(APIKEY);
- if(!key){bulkStatus('Bitte zuerst in Einstellungen einen RAWG-API-Schlüssel speichern.');return}
- bulkQueue=games.filter(g=>!g.cover && !String(g.id).startsWith('demo-'));
- if(!bulkQueue.length){bulkCurrent=null;bulkStatus('Alle echten Bibliothekseinträge haben bereits ein Cover.');document.getElementById('bulkCandidates').innerHTML='';return}
- bulkCurrent=bulkQueue.shift();bulkResults=[];
- document.getElementById('bulkCandidates').innerHTML='';
- bulkStatus('Suche für: '+bulkCurrent.name+' · Noch '+(bulkQueue.length+1)+' Spiele in der Warteschlange.');
- bulkSearchCurrent();
-}
-async function bulkSearchCurrent(){
- const key=localStorage.getItem(APIKEY);if(!bulkCurrent)return;
- try{
-  const url='https://api.rawg.io/api/games?key='+encodeURIComponent(key)+'&search='+encodeURIComponent(bulkCurrent.name)+'&page_size=6';
-  const res=await fetch(url);if(!res.ok)throw new Error('RAWG HTTP '+res.status);
-  const data=await res.json();
-  bulkResults=(data.results||[]).filter(x=>x.background_image).map(x=>({...x,match:scoreMatch(bulkCurrent.name,x.name)})).sort((a,b)=>b.match-a.match);
-  if(!bulkResults.length){bulkStatus('Keine Cover gefunden für '+bulkCurrent.name+'. Überspringen oder erneut versuchen.');return}
-  bulkStatus('Cover-Vorschläge für „'+bulkCurrent.name+'“. Wähle nur einen Treffer, wenn er wirklich passt. '+(bulkQueue.length)+' weitere Spiele warten.');
-  document.getElementById('bulkCandidates').innerHTML=bulkResults.map((g,i)=>`<button class="candidate" type="button" data-bulk="${i}"><img src="${esc(g.background_image)}" alt=""><span>${esc(g.name)}<small>${g.released||'Jahr unbekannt'} · ${Math.round(g.match*100)}% Namensähnlichkeit</small></span></button>`).join('');
-  document.getElementById('bulkCandidates').querySelectorAll('[data-bulk]').forEach((b)=>b.addEventListener('click',()=>bulkApply(Number(b.dataset.bulk))));
- }catch(e){bulkStatus('Suche fehlgeschlagen: '+e.message+'. Prüfe API-Schlüssel und Internetverbindung.')}
-}
-function bulkApply(index){
- const g=bulkResults[index];if(!g||!bulkCurrent)return;
- const target=games.find(x=>x.id===bulkCurrent.id);if(!target)return;
- target.cover=g.background_image;target.coverStatus='RAWG-Cover';target.rawgName=g.name;
- if(g.released)target.year=String(g.released).slice(0,4);
- if(g.genres?.length)target.genre=g.genres[0].name;
- save();toast('Cover gespeichert: '+target.name);bulkCurrent=null;bulkNext();
-}
-document.getElementById('bulkStart').addEventListener('click',bulkNext);
-document.getElementById('bulkSkip').addEventListener('click',()=>{if(!bulkCurrent){bulkStatus('Kein aktuelles Spiel. Starte die Suche.');return}const name=bulkCurrent.name;bulkCurrent=null;document.getElementById('bulkCandidates').innerHTML='';bulkStatus('Übersprungen: '+name);bulkNext()});
-
-
-
-</script></body></html>
+document.querySelectorAll('.navbtn').forEach(function(button){button.addEventListener('click',function(){showPage(button.getAttribute('data-page'));});});
+byId('homeAdd').addEventListener('click',openAdd);
+byId('libraryAdd').addEventListener('click',openAdd);
+byId('cancelAdd').addEventListener('click',closeAdd);
+byId('addOverlay').addEventListener('click',function(event){if(event.target===byId('addOverlay'))closeAdd();});
+byId('gameForm').addEventListener('submit',function(event){
+ event.preventDefault();
+ var name=byId('gameName').value.trim();if(!name){byId('gameName').focus();return;}
+ var platform=byId('gamePlatform').value;
+ var duplicate=games.some(function(g){return g.name.toLocaleLowerCase('de')===name.toLocaleLowerCase('de')&&g.platform===platform;});
+ if(duplicate){alert('Dieses Spiel ist bereits in deiner Bibliothek.');return;}
+ games.push({id:String(Date.now()),name:name,platform:platform,collection:byId('gameCollection').value.trim(),favorite:false,created:Date.now()});
+ saveGames();closeAdd();showPage('library');
+});
+byId('search').addEventListener('input',render);
+byId('sort').addEventListener('change',render);
+document.querySelectorAll('[data-filter]').forEach(function(button){button.addEventListener('click',function(){activeFilter=button.getAttribute('data-filter');document.querySelectorAll('[data-filter]').forEach(function(b){b.classList.toggle('active',b===button);});render();});});
+byId('exportBtn').addEventListener('click',function(){
+ var blob=new Blob([JSON.stringify(games,null,2)],{type:'application/json'});
+ var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='gamevault-backup.json';a.click();URL.revokeObjectURL(url);
+});
+loadGames();render();
+})();
+</script>
+</body></html>
