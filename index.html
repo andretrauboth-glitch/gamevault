@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c0d12"><title>GameVault v1.0 Preview – Fix 4</title>
+<meta name="theme-color" content="#0c0d12"><title>GameVault v1.0 Preview – Fix 5</title>
 <style>
 :root{color-scheme:dark;--bg:#0c0d12;--panel:#171922;--panel2:#202330;--line:#2b3040;--muted:#9ba2b5;--text:#f6f7fb;--purple:#9d82ff;--cyan:#62dff0;--green:#73e0ad;--amber:#f5c46b}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#302653 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
@@ -127,7 +127,7 @@ function navigate(id){document.querySelectorAll('.view').forEach(v=>v.classList.
 document.getElementById('gridMode').addEventListener('click',()=>{localStorage.setItem('gamevault-view','grid');update()});
 document.getElementById('listMode').addEventListener('click',()=>{localStorage.setItem('gamevault-view','list');update()});
 document.getElementById('sort').addEventListener('change',update);
-function openAdd(){selectedCover=null;selectedMeta=null;document.getElementById('coverResults').innerHTML='';document.getElementById('addModal').classList.add('show')}function closeAdd(){document.getElementById('addModal').classList.remove('show');const f=document.getElementById('addForm');f.reset();delete f.dataset.editId;f.querySelector('button[type=submit]').textContent='Zur Bibliothek hinzufügen';selectedCover=null;selectedMeta=null}
+function openAdd(){selectedCover=null;selectedMeta=null;const results=document.getElementById('coverResults');if(results)results.innerHTML='';const modal=document.getElementById('addModal');if(!modal){alert('GameVault: Eingabefenster nicht gefunden.');return}modal.classList.add('show');modal.style.setProperty('display','flex','important');modal.style.setProperty('visibility','visible','important');modal.style.setProperty('opacity','1','important');modal.style.setProperty('z-index','99999','important');document.body.style.overflow='hidden'}function closeAdd(){const modal=document.getElementById('addModal');modal.classList.remove('show');modal.style.removeProperty('display');modal.style.removeProperty('visibility');modal.style.removeProperty('opacity');modal.style.removeProperty('z-index');document.body.style.overflow='';const f=document.getElementById('addForm');f.reset();delete f.dataset.editId;f.querySelector('button[type=submit]').textContent='Zur Bibliothek hinzufügen';selectedCover=null;selectedMeta=null}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2400)}function toggleFav(id){const g=games.find(x=>x.id===id);if(g){g.favorite=!g.favorite;save()}}
 function saveApiKey(){const k=document.getElementById('apiKey').value.trim();if(k)localStorage.setItem(APIKEY,k);else localStorage.removeItem(APIKEY);toast(k?'API-Schlüssel lokal gespeichert.':'API-Schlüssel entfernt.')}
 document.getElementById('apiKey').value=localStorage.getItem(APIKEY)||'';
