@@ -1,0 +1,16 @@
+{
+  "name": "GameVault – Deine Sammlung",
+  "short_name": "GameVault",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07090f",
+  "theme_color": "#07090f",
+  "icons": [
+    {
+      "src": "gamevault-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
