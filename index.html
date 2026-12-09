@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="GameVault">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="gamevault-icon-180.png">
-<title>GameVault 1.5</title>
+<title>GameVault 1.6</title>
 <style>
 :root{color-scheme:dark;--bg:#0c0d14;--panel:#191b29;--line:#303449;--muted:#a3a8bb;--purple:#a58aff;--cyan:#69d9e8}
 *{box-sizing:border-box}
@@ -40,7 +40,7 @@ button{cursor:pointer;border:0}
 .game-icon{width:48px;height:60px;border-radius:9px;background:linear-gradient(145deg,#6755a1,#286b78);display:grid;place-items:center;font-size:24px;flex-shrink:0}
 .game-list.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .game-list.gallery .game{display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:10px;min-width:0}
-.game-list.gallery .game-icon{width:100%;height:auto;aspect-ratio:3/4;border-radius:12px;background-size:cover;background-position:center;font-size:34px}
+.game-list.gallery .game-icon{width:100%;height:auto;aspect-ratio:3/4;border-radius:12px;background-size:cover;background-position:center;font-size:34px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.24)}
 .game-list.gallery .game-info{min-height:44px}
 .game-list.gallery .game-info strong{font-size:14px;line-height:1.25}
 .game-list.gallery .game-info small{font-size:11px}
@@ -56,7 +56,7 @@ button{cursor:pointer;border:0}
 .overlay{position:fixed;z-index:20;inset:0;background:rgba(0,0,0,.78);display:none;align-items:flex-end;justify-content:center;padding:14px}
 .overlay.open{display:flex}
 .sheet{width:min(100%,560px);max-height:90vh;overflow:auto;background:#191b29;border:1px solid #454a63;border-radius:22px;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
-.sheet h2{margin-top:0}.formrow{margin:13px 0}.label{display:block;color:#c8cbe0;font-size:13px;margin-bottom:7px}.actions{display:flex;gap:10px;margin-top:18px}.actions button{flex:1}
+.sheet h2{margin-top:0}.detail-cover{width:100%;max-height:52vh;aspect-ratio:3/4;background:#111522 center/contain no-repeat;border-radius:16px;margin:10px 0 16px}.detail-meta{color:var(--muted);margin:0 0 16px}.formrow{margin:13px 0}.label{display:block;color:#c8cbe0;font-size:13px;margin-bottom:7px}.actions{display:flex;gap:10px;margin-top:18px}.actions button{flex:1}
 .notice{color:var(--muted);font-size:12px;margin-top:12px}
 @media(min-width:650px){.overlay{align-items:center}.sheet{border-radius:22px}.toolbar{grid-template-columns:1fr 180px}}
 </style>
@@ -86,6 +86,13 @@ button{cursor:pointer;border:0}
 <button class="navbtn" type="button" data-page="favorites"><span>☆</span>Favoriten</button>
 <button class="navbtn" type="button" data-page="settings"><span>⚙</span>Einstellungen</button>
 </nav>
+<div class="overlay" id="detailOverlay" aria-hidden="true">
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+<h2 id="detailTitle">Spiel-Details</h2>
+<div class="detail-cover" id="detailCover"></div>
+<p class="detail-meta" id="detailMeta"></p>
+<div class="actions"><button class="secondary" type="button" id="detailClose" style="flex:1">Schließen</button><button class="primary" type="button" id="detailEdit" style="flex:1">Bearbeiten</button></div>
+</div></div>
 <div class="overlay" id="addOverlay" aria-hidden="true">
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
 <h2 id="formTitle">Spiel hinzufügen</h2>
@@ -169,13 +176,23 @@ function searchRawg(){
  .catch(function(e){byId('rawgStatus').textContent='Cover-Suche fehlgeschlagen: '+e.message;});
 }
 
+function openDetails(id){
+ var g=games.find(function(item){return item.id===id;});if(!g)return;
+ byId('detailTitle').textContent=g.name;
+ byId('detailCover').style.backgroundImage=g.cover?'url("'+String(g.cover).replace(/"/g,'%22')+'")':'linear-gradient(145deg,#6755a1,#286b78)';
+ byId('detailCover').textContent=g.cover?'':'🎮';
+ byId('detailMeta').textContent=g.platform+(g.collection?' · '+g.collection:'');
+ var overlay=byId('detailOverlay');overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
+ byId('detailEdit').onclick=function(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');openEdit(id);};
+}
 function makeCard(g){
  var card=document.createElement('article');card.className='game';
  var icon=document.createElement('div');icon.className='game-icon';
  if(g.cover){icon.textContent='';icon.style.backgroundImage='url("'+String(g.cover).replace(/"/g,'%22')+'")';icon.style.backgroundSize='cover';icon.style.backgroundPosition='center';}
  else icon.textContent='🎮';
+ icon.setAttribute('role','button');icon.setAttribute('tabindex','0');icon.setAttribute('aria-label',g.name+' – Details öffnen');icon.addEventListener('click',function(){openDetails(g.id);});icon.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetails(g.id);}});
  var info=document.createElement('div');info.className='game-info';
- var name=document.createElement('strong');name.textContent=g.name;
+ var name=document.createElement('strong');name.textContent=g.name;name.style.cursor='pointer';name.addEventListener('click',function(){openDetails(g.id);});
  var meta=document.createElement('small');meta.textContent=g.platform+(g.collection?' · '+g.collection:'');
  info.appendChild(name);info.appendChild(meta);
  var actions=document.createElement('div');actions.style.display='grid';actions.style.gap='6px';
@@ -203,6 +220,8 @@ function render(){
 document.querySelectorAll('.navbtn').forEach(function(button){button.addEventListener('click',function(){showPage(button.getAttribute('data-page'));});});
 byId('homeAdd').addEventListener('click',openAdd);
 byId('viewToggle').addEventListener('click',function(){galleryView=!galleryView;byId('viewToggle').textContent=galleryView?'☷ Liste':'▦ Galerie';byId('viewToggle').setAttribute('aria-pressed',String(galleryView));render();});
+byId('detailClose').addEventListener('click',function(){byId('detailOverlay').classList.remove('open');byId('detailOverlay').setAttribute('aria-hidden','true');});
+byId('detailOverlay').addEventListener('click',function(e){if(e.target===byId('detailOverlay')){byId('detailOverlay').classList.remove('open');byId('detailOverlay').setAttribute('aria-hidden','true');}});
 byId('libraryAdd').addEventListener('click',openAdd);
 byId('cancelAdd').addEventListener('click',closeAdd);
 byId('addOverlay').addEventListener('click',function(event){if(event.target===byId('addOverlay'))closeAdd();});
