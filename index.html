@@ -137,7 +137,7 @@ h1 span{color:#72b4ff!important}
  <select class="field" id="folderPlatform"><option>Switch 1</option><option>Switch 2</option><option>Andere</option></select>
  <div style="height:10px"></div>
  <input class="field" id="folderPicker" type="file" webkitdirectory directory multiple>
- <p class="notice" id="folderStatus">Unterstützt unter anderem NSP-, XCI-, NSZ- und XCZ-Dateinamen. Es werden keine Dateien geöffnet oder verändert.</p>
+ <p class="notice" id="folderStatus">Unterstützt NSP, NUP, XCI, NSZ und XCZ. Passende JPG-, PNG- oder WEBP-Cover im selben Ordner werden automatisch zugeordnet.</p>
  <div id="folderPreview" class="game-list" style="margin-top:10px"></div>
  <button class="primary" type="button" id="folderImportButton" style="display:none;margin-top:12px">Erkannte Spiele übernehmen</button>
 </div>
@@ -288,31 +288,59 @@ function cleanGameFilename(filename){
  var name=filename.replace(/\\/g,'/').split('/').pop();
  name=name.replace(/\.[^.]+$/,'');
  name=name.replace(/\[[^\]]*\]|\([^)]*\)/g,' ');
- name=name.replace(/\b(v\d+(?:\.\d+)*|rev\.?\s*\d+|update|patch|dlc|region|europe|usa|japan|world|nsp|xci)\b/gi,' ');
+ name=name.replace(/\b(v\d+(?:\.\d+)*|rev\.?\s*\d+|update|patch|dlc|region|europe|usa|japan|world|nsp|nup|xci)\b/gi,' ');
  name=name.replace(/[._]+/g,' ').replace(/\s+/g,' ').trim();
  return name;
 }
-function scanGameFolder(fileList){
- var supported=/\.(nsp|xci|nsz|xcz|iso|wbfs|wud|wux|cia|3ds|nds|gba|gbc|gb|rom)$/i;
- var seen={};folderCandidates=[];
- Array.prototype.forEach.call(fileList,function(file){
-  var path=file.webkitRelativePath||file.name;
-  var filename=path.split('/').pop();
-  if(!supported.test(filename))return;
-  var title=cleanGameFilename(filename);
-  if(!title)return;
-  var key=title.toLocaleLowerCase('de');if(seen[key])return;seen[key]=true;
-  var duplicate=games.some(function(g){return g.name.toLocaleLowerCase('de')===key&&g.platform===byId('folderPlatform').value;});
-  folderCandidates.push({name:title,duplicate:duplicate,checked:!duplicate,path:path});
+function normalizedCoverName(filename){
+ return cleanGameFilename(filename).toLocaleLowerCase('de').replace(/[^a-z0-9äöüß]/g,'');
+}
+function readFolderImage(file){
+ return new Promise(function(resolve){
+  if(file.size>3*1024*1024){resolve('');return;}
+  var reader=new FileReader();
+  reader.onload=function(){resolve(String(reader.result||''));};
+  reader.onerror=function(){resolve('');};
+  reader.readAsDataURL(file);
  });
+}
+async function scanGameFolder(fileList){
+ var supported=/\.(nsp|nup|xci|nsz|xcz|iso|wbfs|wud|wux|cia|3ds|nds|gba|gbc|gb|rom)$/i;
+ var imageExt=/\.(jpg|jpeg|png|webp)$/i;
+ var files=Array.prototype.slice.call(fileList);
+ var images={};
+ files.forEach(function(file){
+  var filename=(file.webkitRelativePath||file.name).split('/').pop();
+  if(imageExt.test(filename)){
+   var key=normalizedCoverName(filename);
+   if(key&&!images[key])images[key]=file;
+  }
+ });
+ var seen={};folderCandidates=[];
+ var gameFiles=files.filter(function(file){
+  return supported.test((file.webkitRelativePath||file.name).split('/').pop());
+ });
+ for(var i=0;i<gameFiles.length;i++){
+  var file=gameFiles[i],path=file.webkitRelativePath||file.name;
+  var filename=path.split('/').pop(),title=cleanGameFilename(filename);
+  if(!title)continue;
+  var key=title.toLocaleLowerCase('de');if(seen[key])continue;seen[key]=true;
+  var ext=(filename.match(/\.([^.]+)$/)||[])[1].toLowerCase();
+  var platform=ext==='nup'?'Switch 2':byId('folderPlatform').value;
+  var duplicate=games.some(function(g){return g.name.toLocaleLowerCase('de')===key&&g.platform===platform;});
+  var coverFile=images[normalizedCoverName(filename.replace(/\.[^.]+$/,''))]||images[normalizedCoverName(title)];
+  var cover=coverFile?await readFolderImage(coverFile):'';
+  folderCandidates.push({name:title,duplicate:duplicate,checked:!duplicate,path:path,platform:platform,cover:cover});
+ }
  var preview=byId('folderPreview');preview.replaceChildren();
- if(!folderCandidates.length){byId('folderStatus').textContent='Keine unterstützten Spieldateien gefunden. Du kannst einen Ordner mit NSP-, XCI-, NSZ- oder XCZ-Dateien auswählen.';byId('folderImportButton').style.display='none';return;}
- byId('folderStatus').textContent=folderCandidates.length+' mögliche Spiele gefunden. Bitte prüfe die Namen vor dem Import:';
+ if(!folderCandidates.length){byId('folderStatus').textContent='Keine unterstützten Spieldateien gefunden. Unterstützt werden unter anderem NSP, NUP, XCI, NSZ und XCZ.';byId('folderImportButton').style.display='none';return;}
+ byId('folderStatus').textContent=folderCandidates.length+' mögliche Spiele gefunden. Passende JPG-, PNG- oder WEBP-Cover aus demselben Ordner werden automatisch zugeordnet.';
  folderCandidates.forEach(function(item,index){
-  var row=document.createElement('label');row.className='game';row.style.cursor=item.duplicate?'default':'pointer';row.style.padding='10px';
+  var row=document.createElement('label');row.className='game';row.style.cursor=item.duplicate?'default':'pointer';row.style.padding='10px';row.style.display='flex';row.style.alignItems='center';row.style.gap='10px';
   var cb=document.createElement('input');cb.type='checkbox';cb.checked=item.checked;cb.disabled=item.duplicate;cb.style.width='18px';cb.style.height='18px';
   cb.addEventListener('change',function(){folderCandidates[index].checked=cb.checked;});
-  var info=document.createElement('span');info.style.flex='1';info.textContent=item.name+(item.duplicate?' · bereits vorhanden':'');
+  if(item.cover){var img=document.createElement('img');img.src=item.cover;img.alt='';img.style.width='42px';img.style.height='56px';img.style.objectFit='cover';img.style.borderRadius='6px';row.appendChild(img);}
+  var info=document.createElement('span');info.style.flex='1';info.textContent=item.name+' · '+item.platform+(item.cover?' · Cover gefunden':' · kein Cover gefunden')+(item.duplicate?' · bereits vorhanden':'');
   row.appendChild(cb);row.appendChild(info);preview.appendChild(row);
  });
  byId('folderImportButton').style.display='block';
@@ -320,13 +348,13 @@ function scanGameFolder(fileList){
 function importFolderCandidates(){
  var selected=folderCandidates.filter(function(item){return item.checked&&!item.duplicate;});
  if(!selected.length){byId('folderStatus').textContent='Keine neuen Spiele ausgewählt.';return;}
- var platform=byId('folderPlatform').value,added=0;
+ var added=0;
  selected.forEach(function(item){
-  var duplicate=games.some(function(g){return g.name.toLocaleLowerCase('de')===item.name.toLocaleLowerCase('de')&&g.platform===platform;});
-  if(!duplicate){games.push({id:String(Date.now())+'-'+Math.random().toString(36).slice(2,8),name:item.name,platform:platform,collection:'',cover:'',favorite:false,created:Date.now()});added++;}
+  var duplicate=games.some(function(g){return g.name.toLocaleLowerCase('de')===item.name.toLocaleLowerCase('de')&&g.platform===item.platform;});
+  if(!duplicate){games.push({id:String(Date.now())+'-'+Math.random().toString(36).slice(2,8),name:item.name,platform:item.platform,collection:'',cover:item.cover||'',favorite:false,created:Date.now()});added++;}
  });
  saveGames();render();
- byId('folderStatus').textContent=added+' Spiele wurden zu deiner Bibliothek hinzugefügt. Die Originaldateien blieben unverändert.';
+ byId('folderStatus').textContent=added+' Spiele wurden importiert. Zugeordnete Cover wurden übernommen; Originaldateien blieben unverändert.';
  byId('folderPreview').replaceChildren();byId('folderImportButton').style.display='none';byId('folderPicker').value='';folderCandidates=[];
 }
 function render(){
