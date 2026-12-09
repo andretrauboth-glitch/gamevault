@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="GameVault">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="gamevault-icon-180.png">
-<title>GameVault 1.7</title>
+<title>GameVault 1.8</title>
 <style>
 :root{color-scheme:dark;--bg:#0c0d14;--panel:#191b29;--line:#303449;--muted:#a3a8bb;--purple:#a58aff;--cyan:#69d9e8}
 *{box-sizing:border-box}
@@ -91,6 +91,9 @@ button{cursor:pointer;border:0}
 <h2 id="detailTitle">Spiel-Details</h2>
 <div class="detail-cover" id="detailCover"></div>
 <p class="detail-meta" id="detailMeta"></p>
+<div id="detailFacts" class="panel" style="margin:0 0 16px;padding:14px"></div>
+<div class="actions" style="margin:0 0 16px"><button class="secondary" type="button" id="playtimeAdd" style="flex:1">＋ 1 Stunde</button></div>
+
 <div class="actions"><button class="secondary" type="button" id="detailClose" style="flex:1">Schließen</button><button class="primary" type="button" id="detailEdit" style="flex:1">Bearbeiten</button></div>
 </div></div>
 <div class="overlay" id="addOverlay" aria-hidden="true">
@@ -100,6 +103,13 @@ button{cursor:pointer;border:0}
 <div class="formrow"><label class="label" for="gameName">Spielname</label><input class="field" id="gameName" name="gameName" required maxlength="80" placeholder="z. B. Mario Kart World"></div>
 <div class="formrow"><label class="label" for="gamePlatform">Plattform</label><select class="field" id="gamePlatform"><option>Switch 1</option><option>Switch 2</option><option>Andere</option></select></div>
 <div class="formrow"><label class="label" for="gameCollection">Sammlung (optional)</label><input class="field" id="gameCollection" maxlength="40" placeholder="z. B. Favoriten"></div>
+<div class="formrow"><label class="label" for="gameRelease">Erscheinungsdatum (optional)</label><input class="field" id="gameRelease" type="date"></div>
+<div class="formrow"><label class="label" for="gameGenre">Genre (optional)</label><input class="field" id="gameGenre" maxlength="60" placeholder="z. B. Rennspiel"></div>
+<div class="formrow"><label class="label" for="gameDeveloper">Entwickler (optional)</label><input class="field" id="gameDeveloper" maxlength="80" placeholder="Entwicklerstudio"></div>
+<div class="formrow"><label class="label" for="gamePublisher">Publisher (optional)</label><input class="field" id="gamePublisher" maxlength="80" placeholder="Publisher"></div>
+<div class="formrow"><label class="label" for="gamePlaytime">Spielzeit in Stunden</label><input class="field" id="gamePlaytime" type="number" min="0" max="99999" step="0.5" placeholder="z. B. 25"></div>
+<div class="formrow"><label class="label" for="gameRating">Eigene Bewertung (1–5)</label><select class="field" id="gameRating"><option value="">Keine Bewertung</option><option value="1">★☆☆☆☆</option><option value="2">★★☆☆☆</option><option value="3">★★★☆☆</option><option value="4">★★★★☆</option><option value="5">★★★★★</option></select></div>
+<div class="formrow"><label class="label" for="gameNotes">Persönliche Notizen (optional)</label><textarea class="field" id="gameNotes" rows="3" maxlength="1000" placeholder="Deine Notizen zum Spiel"></textarea></div>
 <div class="formrow"><label class="label" for="gameCover">Cover-Bild (optional)</label><input class="field" id="gameCover" type="text" placeholder="Cover-URL oder eigenes Bild"><label class="label" for="coverFile" style="display:block;margin-top:10px">Eigenes Cover aus Fotos auswählen</label><input class="field" id="coverFile" type="file" accept="image/*" style="margin-top:6px"><p class="notice" id="localCoverStatus">Du kannst ein Bild aus Fotos oder Dateien auswählen (max. 3 MB).</p><button class="secondary" type="button" id="rawgSearch" style="margin-top:8px;width:100%">Cover bei RAWG suchen</button><div id="rawgResults" class="game-list"></div><p class="notice" id="rawgStatus">Cover-Vorschläge auswählen, um das Cover zu übernehmen.</p></div>
 <div class="actions"><button class="secondary" type="button" id="cancelAdd">Abbrechen</button><button class="primary" type="submit" id="saveGameButton">Spiel speichern</button></div>
 </form>
@@ -131,6 +141,8 @@ function openAdd(){
  byId('coverFile').value='';
  byId('localCoverStatus').textContent='Du kannst ein Bild aus Fotos oder Dateien auswählen (max. 3 MB).';
  byId('gamePlatform').value='Switch 1';
+ byId('gameRelease').value='';byId('gameGenre').value='';byId('gameDeveloper').value='';byId('gamePublisher').value='';byId('gamePlaytime').value='';byId('gameRating').value='';byId('gameNotes').value='';
+
  var overlay=byId('addOverlay');
  overlay.classList.add('open');
  overlay.setAttribute('aria-hidden','false');
@@ -147,6 +159,8 @@ function openEdit(id){
  byId('coverFile').value='';
  byId('localCoverStatus').textContent=(g.cover||'').indexOf('data:image/')===0?'Eigenes Cover ist bereits gespeichert. Du kannst es ersetzen.':'Du kannst ein Bild aus Fotos oder Dateien auswählen (max. 3 MB).';
  byId('gamePlatform').value=g.platform||'Switch 1';
+ byId('gameRelease').value=g.release||'';byId('gameGenre').value=g.genre||'';byId('gameDeveloper').value=g.developer||'';byId('gamePublisher').value=g.publisher||'';byId('gamePlaytime').value=Number(g.playtime||0)||'';byId('gameRating').value=g.rating?String(g.rating):'';byId('gameNotes').value=g.notes||'';
+
  byId('addOverlay').classList.add('open');
  byId('addOverlay').setAttribute('aria-hidden','false');
  window.setTimeout(function(){byId('gameName').focus();},100);
@@ -182,6 +196,19 @@ function openDetails(id){
  byId('detailCover').style.backgroundImage=g.cover?'url("'+String(g.cover).replace(/"/g,'%22')+'")':'linear-gradient(145deg,#6755a1,#286b78)';
  byId('detailCover').textContent=g.cover?'':'🎮';
  byId('detailMeta').textContent=g.platform+(g.collection?' · '+g.collection:'');
+ var facts=[];
+ if(g.release)facts.push(['Erscheinungsdatum',g.release]);
+ if(g.genre)facts.push(['Genre',g.genre]);
+ if(g.developer)facts.push(['Entwickler',g.developer]);
+ if(g.publisher)facts.push(['Publisher',g.publisher]);
+ facts.push(['Spielzeit',String(Number(g.playtime||0))+' Std.']);
+ if(g.rating)facts.push(['Bewertung','★'.repeat(Number(g.rating))+'☆'.repeat(5-Number(g.rating))]);
+ if(g.notes)facts.push(['Notizen',g.notes]);
+ byId('detailFacts').replaceChildren();
+ facts.forEach(function(item){var line=document.createElement('p');line.style.margin='6px 0';var label=document.createElement('strong');label.textContent=item[0]+': ';var value=document.createElement('span');value.textContent=item[1];line.appendChild(label);line.appendChild(value);byId('detailFacts').appendChild(line);});
+ byId('playtimeAdd').textContent='＋ 1 Stunde ('+Number(g.playtime||0)+' Std.)';
+ byId('playtimeAdd').onclick=function(){g.playtime=Number(g.playtime||0)+1;saveGames();openDetails(id);};
+
  var overlay=byId('detailOverlay');overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
  byId('detailEdit').onclick=function(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');openEdit(id);};
 }
@@ -240,9 +267,9 @@ byId('gameForm').addEventListener('submit',function(event){
  if(duplicate){alert('Dieses Spiel ist bereits in deiner Bibliothek.');return;}
  if(editingId){
   var existing=games.find(function(g){return g.id===editingId;});
-  if(existing){existing.name=name;existing.platform=platform;existing.collection=byId('gameCollection').value.trim();existing.cover=byId('gameCover').value.trim()||existing.cover||'';}
+  if(existing){existing.name=name;existing.platform=platform;existing.collection=byId('gameCollection').value.trim();existing.cover=byId('gameCover').value.trim()||existing.cover||'';existing.release=byId('gameRelease').value;existing.genre=byId('gameGenre').value.trim();existing.developer=byId('gameDeveloper').value.trim();existing.publisher=byId('gamePublisher').value.trim();existing.playtime=Number(byId('gamePlaytime').value||0);existing.rating=Number(byId('gameRating').value||0);existing.notes=byId('gameNotes').value.trim();}
  }else{
-  games.push({id:String(Date.now()),name:name,platform:platform,collection:byId('gameCollection').value.trim(),cover:byId('gameCover').value.trim(),favorite:false,created:Date.now()});
+  games.push({id:String(Date.now()),name:name,platform:platform,collection:byId('gameCollection').value.trim(),cover:byId('gameCover').value.trim(),favorite:false,created:Date.now(),release:byId('gameRelease').value,genre:byId('gameGenre').value.trim(),developer:byId('gameDeveloper').value.trim(),publisher:byId('gamePublisher').value.trim(),playtime:Number(byId('gamePlaytime').value||0),rating:Number(byId('gameRating').value||0),notes:byId('gameNotes').value.trim()});
  }
  saveGames();closeAdd();showPage('library');
 });
