@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="GameVault">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="gamevault-icon-180.png">
-<title>GameVault 1.2</title>
+<title>GameVault 1.5</title>
 <style>
 :root{color-scheme:dark;--bg:#0c0d14;--panel:#191b29;--line:#303449;--muted:#a3a8bb;--purple:#a58aff;--cyan:#69d9e8}
 *{box-sizing:border-box}
@@ -38,6 +38,16 @@ button{cursor:pointer;border:0}
 .game-list{display:grid;gap:10px;margin-top:14px}
 .game{margin:0;display:flex;align-items:center;gap:12px;padding:13px}
 .game-icon{width:48px;height:60px;border-radius:9px;background:linear-gradient(145deg,#6755a1,#286b78);display:grid;place-items:center;font-size:24px;flex-shrink:0}
+.game-list.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.game-list.gallery .game{display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:10px;min-width:0}
+.game-list.gallery .game-icon{width:100%;height:auto;aspect-ratio:3/4;border-radius:12px;background-size:cover;background-position:center;font-size:34px}
+.game-list.gallery .game-info{min-height:44px}
+.game-list.gallery .game-info strong{font-size:14px;line-height:1.25}
+.game-list.gallery .game-info small{font-size:11px}
+.game-list.gallery .game>div:last-child{display:flex!important;gap:6px}
+.game-list.gallery .game>div:last-child button{flex:1;min-width:0;padding:8px 4px}
+@media(min-width:560px){.game-list.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 .game-info{flex:1;min-width:0}.game-info strong{display:block;overflow-wrap:anywhere}.game-info small{color:var(--muted)}
 .empty{border:1px dashed #41465c;border-radius:16px;padding:24px;text-align:center;color:var(--muted);margin-top:16px}
 .bottom{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:9px max(10px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#11121c;border-top:1px solid #292c3c;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
@@ -62,7 +72,7 @@ button{cursor:pointer;border:0}
 <div class="panel"><h2>Bibliothek aufbauen</h2><p class="muted">Füge dein erstes Spiel hinzu.</p><button class="primary" type="button" id="homeAdd">＋ Spiel hinzufügen</button></div>
 </section>
 <section class="page" id="page-library">
-<div class="eyebrow">DEINE SAMMLUNG</div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2>Spielebibliothek</h2><button class="secondary" type="button" id="libraryAdd">＋ Hinzufügen</button></div>
+<div class="eyebrow">DEINE SAMMLUNG</div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2>Spielebibliothek</h2><div style="display:flex;gap:7px;align-items:center"><button class="secondary" type="button" id="viewToggle" aria-pressed="false">▦ Galerie</button><button class="secondary" type="button" id="libraryAdd">＋ Hinzufügen</button></div></div>
 <div class="toolbar"><input class="field" id="search" placeholder="Spiel suchen"><select class="field" id="sort"><option value="az">A–Z</option><option value="new">Neueste</option></select></div>
 <div class="filters"><button class="chip active" type="button" data-filter="Alle">Alle</button><button class="chip" type="button" data-filter="Switch 1">Switch 1</button><button class="chip" type="button" data-filter="Switch 2">Switch 2</button><button class="chip" type="button" data-filter="Andere">Andere</button></div>
 <div class="muted" id="resultCount">0 Spiele</div><div class="game-list" id="gameList"></div>
@@ -94,6 +104,7 @@ var STORAGE_KEY='gamevault-simple-v1';
 var games=[];
 var activeFilter='Alle';
 var editingId=null;
+var galleryView=false;
 var pages=['home','library','favorites','settings'];
 function byId(id){return document.getElementById(id);}
 function loadGames(){try{var raw=localStorage.getItem(STORAGE_KEY);games=raw?JSON.parse(raw):[];if(!Array.isArray(games))games=[];}catch(e){games=[];}}
@@ -185,12 +196,13 @@ function render(){
  var list=games.filter(function(g){return (activeFilter==='Alle'||g.platform===activeFilter||(activeFilter==='Andere'&&g.platform==='Andere'))&&g.name.toLocaleLowerCase('de').includes(q);});
  if(byId('sort').value==='new')list.reverse();else list.sort(function(a,b){return a.name.localeCompare(b.name,'de');});
  byId('resultCount').textContent=list.length+' Spiele';
- byId('gameList').replaceChildren();list.forEach(function(g){byId('gameList').appendChild(makeCard(g));});
+ byId('gameList').classList.toggle('gallery',galleryView);byId('gameList').replaceChildren();list.forEach(function(g){byId('gameList').appendChild(makeCard(g));});
  byId('favoriteList').replaceChildren();games.filter(function(g){return g.favorite;}).forEach(function(g){byId('favoriteList').appendChild(makeCard(g));});
  if(!list.length){var empty=document.createElement('div');empty.className='empty';empty.textContent='Noch keine Spiele. Tippe auf „Hinzufügen“, um zu starten.';byId('gameList').appendChild(empty);}
 }
 document.querySelectorAll('.navbtn').forEach(function(button){button.addEventListener('click',function(){showPage(button.getAttribute('data-page'));});});
 byId('homeAdd').addEventListener('click',openAdd);
+byId('viewToggle').addEventListener('click',function(){galleryView=!galleryView;byId('viewToggle').textContent=galleryView?'☷ Liste':'▦ Galerie';byId('viewToggle').setAttribute('aria-pressed',String(galleryView));render();});
 byId('libraryAdd').addEventListener('click',openAdd);
 byId('cancelAdd').addEventListener('click',closeAdd);
 byId('addOverlay').addEventListener('click',function(event){if(event.target===byId('addOverlay'))closeAdd();});
